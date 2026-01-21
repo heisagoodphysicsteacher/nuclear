@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detailed Nuclear Physics Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .slider { -webkit-appearance: none; width: 100%; height: 12px; background: #334155; border-radius: 6px; outline: none; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; background: #ef4444; cursor: pointer; border-radius: 50%; border: 2px solid white; }
+        .formula-box { background: rgba(15, 23, 42, 0.9); border-left: 4px solid #10b981; padding: 16px; margin-bottom: 12px; font-family: 'Courier New', monospace; }
+        .lcd { font-family: 'Courier New', Courier, monospace; text-shadow: 0 0 10px rgba(34, 211, 238, 0.5); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4">
+
+    <header class="max-w-6xl mx-auto text-center mb-8">
+        <h1 class="text-4xl font-black text-cyan-400 uppercase tracking-tighter">Nuclear Energy Analysis Lab</h1>
+        <p class="text-slate-400 mt-2 italic text-sm">Comprehensive Physics Education Model (2026 Edition)</p>
+    </header>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-black rounded-xl border-4 border-slate-700 relative overflow-hidden h-[500px] shadow-2xl">
+                <canvas id="simCanvas" class="w-full h-full"></canvas>
+                
+                <div class="absolute top-4 left-4 flex gap-4">
+                    <div class="bg-black/90 p-4 rounded border border-cyan-500 min-w-[160px]">
+                        <div class="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">Thermal Output</div>
+                        <div class="text-3xl font-bold lcd text-white" id="powerDisplay">0 MW</div>
+                    </div>
+                    <div class="bg-black/90 p-4 rounded border border-red-500 min-w-[160px]">
+                        <div class="text-[10px] text-red-500 font-bold uppercase tracking-widest">Max Peak Power</div>
+                        <div class="text-3xl font-bold lcd text-red-400" id="maxPowerDisplay">0 MW</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-sm font-bold text-red-400 mb-3 uppercase">Boron Control Rod Depth (Neutron Absorber)</label>
+                        <input type="range" id="rodSlider" min="0" max="100" value="0" class="slider" oninput="updateRodDisplay()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="setMode('fission')" class="bg-slate-700 hover:bg-slate-600 py-3 rounded font-bold text-xs uppercase border-b-4 border-slate-900 transition">Fission Mode</button>
+                        <button onclick="setMode('cooling')" class="bg-blue-800 hover:bg-blue-700 py-3 rounded font-bold text-xs uppercase border-b-4 border-blue-950 transition">Cooling Mode</button>
+                        <button onclick="triggerNeutron()" class="bg-amber-500 text-black py-3 rounded font-bold text-xs uppercase hover:bg-amber-400 shadow-lg">Fire Neutron</button>
+                        <button onclick="initSim()" class="bg-red-600 hover:bg-red-500 py-3 rounded font-bold text-xs uppercase border-b-4 border-red-900 transition">Reset Fuel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-slate-800 p-6 rounded-xl border border-emerald-500/40 shadow-xl">
+                <h2 class="text-xl font-bold text-emerald-400 mb-6 uppercase tracking-wider border-b border-emerald-900 pb-2">Consumption Analysis</h2>
+                
+                <div class="space-y-4 text-xs">
+                    <div class="grid grid-cols-2 gap-4 bg-black/40 p-4 rounded-lg">
+                        <div>
+                            <label class="text-[10px] text-slate-400 uppercase font-bold">Grid Power (MW)</label>
+                            <input type="number" id="targetElec" value="1000" class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-emerald-400 font-mono" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 uppercase font-bold">Efficiency (%)</label>
+                            <input type="number" id="effInput" value="35" class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-emerald-400 font-mono" oninput="calculate()">
+                        </div>
+                    </div>
+
+                    <div class="formula-box">
+                        <p class="text-emerald-400 font-bold mb-2 underline">Step 1: Mass Defect (Δm)</p>
+                        <p class="text-blue-300">Initial Mass (n + U235):</p>
+                        <p>1.0087 + 235.0439 = 236.0526 u</p>
+                        <p class="text-red-400 mt-2">Final Mass (Ba141 + Kr92 + 3n):</p>
+                        <p>140.9144 + 91.9261 + 3(1.0087) = 235.8666 u</p>
+                        <p class="mt-2 text-yellow-400 font-bold">Δm = 0.1860 u</p>
+                    </div>
+
+                    <div class="formula-box">
+                        <p class="text-emerald-400 font-bold mb-2 underline">Step 2: Energy Conversion (MeV & J)</p>
+                        <p>E = Δm × 931 MeV/u</p>
+                        <p>E = 0.1860 × 931 = <span class="text-white font-bold">173.17 MeV</span></p>
+                        <p class="mt-2 text-blue-300">Convert to Joules:</p>
+                        <p>E = 173.17 × 10⁶ × 1.6 × 10⁻¹⁹ J</p>
+                        <p class="text-white font-bold">E = 2.771 × 10⁻¹¹ Joules / atom</p>
+                    </div>
+
+                    <div class="formula-box">
+                        <p class="text-emerald-400 font-bold mb-2 underline">Step 3: U-235 Consumption Rate</p>
+                        <p>Thermal Power = <span id="dispElec">1000</span>MW / <span id="dispEff">0.35</span></p>
+                        <p class="text-white">P_thermal = <span id="dispTherm">2857</span> × 10⁶ J/s</p>
+                        <p class="mt-2 text-blue-300">Mass Rate Formula:</p>
+                        <p class="italic">(P_thermal / Energy_atom) / N_A × 235</p>
+                        <p class="text-xl text-yellow-400 font-bold mt-2" id="finalMass">0.04020 g/sec</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto mt-8 grid grid-cols-1 md:grid-cols-4 gap-4 text-[11px] leading-relaxed">
+        <div class="bg-slate-800/50 p-4 rounded border border-amber-900/50">
+            <h4 class="text-amber-500 font-bold uppercase mb-1">1. Fuel Rod (U-235)</h4>
+            <p>Provides fissile nuclei. The mass density in this sim is tuned for <b>Critical Mass</b> to ensure chain reaction stability.</p>
+        </div>
+        <div class="bg-slate-800/50 p-4 rounded border border-red-900/50">
+            <h4 class="text-red-500 font-bold uppercase mb-1">2. Control Rod (Boron)</h4>
+            <p>Made of Boron to <b>absorb neutrons</b>. Use the slider to physically block the chain reaction in the core.</p>
+        </div>
+        <div class="bg-slate-800/50 p-4 rounded border border-blue-900/50">
+            <h4 class="text-blue-500 font-bold uppercase mb-1">3. Moderator (Water)</h4>
+            <p>Pressurized water slows neutrons. Slower (thermal) neutrons are captured more effectively, <b>speeding up</b> the fission rate.</p>
+        </div>
+        <div class="bg-slate-800/50 p-4 rounded border border-emerald-900/50">
+            <h4 class="text-emerald-500 font-bold uppercase mb-1">4. Coolant System</h4>
+            <p>Radioactive coolant transfers heat. In Cooling View, notice how sea water turns to steam while remaining <b>non-radioactive</b>.</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800; canvas.height = 500;
+
+        let mode = 'fission', atoms = [], neutrons = [], steamParticles = [], currentPower = 0, maxPower = 0;
+
+        function initSim() {
+            atoms = []; neutrons = []; currentPower = 0; maxPower = 0;
+            // High Density U-235 Grid for Observable Chain Reaction
+            for(let i=0; i<25; i++) {
+                for(let j=0; j<12; j++) {
+                    atoms.push({ x: 40 + i*30, y: 60 + j*35, active: true });
+                }
+            }
+            updatePowerDisplays();
+        }
+
+        function triggerNeutron() {
+            // Slower neutron speed for classroom observation
+            neutrons.push({x: 10, y: 250, vx: 3.8, vy: (Math.random()-0.5)*1.2});
+        }
+
+        function calculate() {
+            const elec = parseFloat(document.getElementById('targetElec').value) || 0;
+            const effPercent = parseFloat(document.getElementById('effInput').value) || 0;
+            const eff = effPercent / 100;
+            
+            const thermal = elec / (eff || 0.01);
+            const energyPerFission = 2.7707e-11; // Derived from 173.17 MeV
+            const rateAtoms = (thermal * 1e6) / energyPerFission;
+            const mass = (rateAtoms / 6.022e23) * 235;
+
+            document.getElementById('dispElec').innerText = elec;
+            document.getElementById('dispEff').innerText = eff.toFixed(2);
+            document.getElementById('dispTherm').innerText = Math.round(thermal);
+            document.getElementById('finalMass').innerText = mass.toFixed(5) + " g/s";
+        }
+
+        function drawCooling() {
+            // Reactor Core Structure
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(50, 100, 180, 300);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 8; ctx.strokeRect(50, 100, 180, 300);
+            ctx.fillStyle = 'white'; ctx.font = "bold 12px Arial"; ctx.fillText("PRIMARY CORE", 85, 255);
+
+            // Radioactive Loop (Red)
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.moveTo(230, 160); ctx.lineTo(450, 160); 
+            ctx.lineTo(450, 340); ctx.lineTo(230, 340);
+            ctx.stroke();
+
+            // Sea Water Loop (Blue)
+            ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(780, 420); ctx.lineTo(420, 420); 
+            ctx.lineTo(420, 80); ctx.lineTo(780, 80); 
+            ctx.stroke();
+
+            // Heat Exchanger Visualization
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.fillRect(400, 120, 100, 260);
+            ctx.strokeStyle = 'white'; ctx.lineWidth = 1; ctx.strokeRect(400, 120, 100, 260);
+
+            // Steam Animation
+            if (Math.random() > 0.4) steamParticles.push({x: 420, y: 150, vx: 2, vy: -2, opacity: 1});
+            ctx.fillStyle = 'white';
+            steamParticles.forEach((p, i) => {
+                p.x += p.vx; p.y += p.vy; p.opacity -= 0.01;
+                ctx.globalAlpha = p.opacity;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI*2); ctx.fill();
+                if(p.opacity <= 0) steamParticles.splice(i, 1);
+            });
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#60a5fa'; ctx.fillText("SEA WATER IN", 650, 410);
+            ctx.fillStyle = '#f87171'; ctx.fillText("ACTIVE COOLANT", 260, 150);
+        }
+
+        function updatePowerDisplays() {
+            document.getElementById('powerDisplay').innerText = Math.round(currentPower) + " MW";
+            document.getElementById('maxPowerDisplay').innerText = Math.round(maxPower) + " MW";
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (mode === 'fission') {
+                const rodDepth = (document.getElementById('rodSlider').value / 100) * 500;
+                
+                // Draw Boron Rods
+                ctx.fillStyle = 'rgba(71, 85, 105, 0.9)';
+                [200, 400, 600].forEach(rx => {
+                    ctx.fillRect(rx, 0, 30, rodDepth);
+                    ctx.strokeStyle = '#ef4444'; ctx.strokeRect(rx, 0, 30, rodDepth);
+                });
+
+                atoms.forEach(a => {
+                    if(!a.active) return;
+                    ctx.beginPath(); ctx.arc(a.x, a.y, 6, 0, Math.PI*2);
+                    ctx.fillStyle = '#f59e0b'; ctx.fill();
+                });
+
+                neutrons.forEach((n, i) => {
+                    n.x += n.vx; n.y += n.vy;
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath(); ctx.arc(n.x, n.y, 3, 0, Math.PI*2); ctx.fill();
+
+                    // Rod Absorption
+                    [200, 400, 600].forEach(rx => {
+                        if (n.x > rx && n.x < rx+30 && n.y < rodDepth) neutrons.splice(i, 1);
+                    });
+
+                    // Fission Collision
+                    atoms.forEach(a => {
+                        if (a.active && Math.hypot(n.x - a.x, n.y - a.y) < 8) {
+                            a.active = false; neutrons.splice(i, 1);
+                            currentPower += 150; 
+                            if(currentPower > maxPower) maxPower = currentPower;
+                            // Spawn 3 secondary neutrons (Slower)
+                            for(let k=0; k<3; k++) neutrons.push({
+                                x: a.x, y: a.y, 
+                                vx: (Math.random()-0.5)*4.5, 
+                                vy: (Math.random()-0.5)*4.5
+                            });
+                        }
+                    });
+                    if (n.x < 0 || n.x > 800 || n.y < 0 || n.y > 500) neutrons.splice(i, 1);
+                });
+                currentPower *= 0.985; // Natural power decay
+            } else {
+                drawCooling();
+            }
+            updatePowerDisplays();
+            requestAnimationFrame(animate);
+        }
+
+        function setMode(m) { mode = m; steamParticles = []; }
+        initSim(); calculate(); animate();
+    </script>
+</body>
+</html>
